@@ -62,7 +62,7 @@ jobs:
       - name: Run DamiPopular Scraper
         continue-on-error: true
         run: |
-          curl -L -f -o DamiPopular.py "${{ secrets.DAMI_POPULAR_URL }}"
+          curl -L -f -o DamiPopular.py "${{ secrets.DAMI_POPPPPULARRRR_URL }}"
           xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u DamiPopular.py || echo "DamiPopular failed"
           sync
 
