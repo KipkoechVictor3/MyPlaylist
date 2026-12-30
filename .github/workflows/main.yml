@@ -1,16 +1,12 @@
 name: Combined Remote Playlist
-
 on:
   workflow_dispatch:
-
 permissions:
   contents: write
   actions: write
-
 concurrency:
   group: combined-processing
   cancel-in-progress: true
-
 jobs:
   update-all-playlists:
     runs-on: ubuntu-latest
@@ -22,102 +18,85 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Install System Dependencies
         run: |
           sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends xvfb
-
       - name: Install Python Packages
         run: |
           python -m pip install --upgrade pip
           pip install 'httpx[http2]' aiohttp h2 dropbox requests pycryptodome python-dateutil tqdm beautifulsoup4 playwright cryptography
-
       - name: Install Playwright Browsers
         run: |
           playwright install firefox chromium
           playwright install-deps firefox chromium
-
       - name: Run Rerace Scraper
         continue-on-error: true
         run: |
           rm -rf race/* && mkdir -p race
-          curl -L -f -o rerace.py "${{ secrets.RERACE_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u rerace.py || echo "Rerace failed"
+          curl -L -f -o rerace.py "${{ secrets.RERACE_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u rerace.py || echo "Rerace failed"
           sync
-
       - name: Run ROX Scraper
         continue-on-error: true
         run: |
           rm -rf rox/* && mkdir -p rox
-          curl -L -f -o rox_script.py "${{ secrets.ROX_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u rox_script.py || echo "ROX failed"
+          curl -L -f -o rox_script.py "${{ secrets.ROX_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u rox_script.py || echo "ROX failed"
           sync
-
       - name: Run SPX Scraper
         continue-on-error: true
         run: |
-          curl -L -f -o spx_script.py "${{ secrets.SPX_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u spx_script.py || echo "SPX failed"
+          curl -L -f -o spx_script.py "${{ secrets.SPX_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u spx_script.py || echo "SPX failed"
           sync
-
       - name: Run PPV Scraper
         continue-on-error: true
         run: |
           rm -f ppv.m3u
           curl -L -f -o ppvProxy.py "${{ secrets.PPV_SCRIPT_URL }}" && python3 -u ppvProxy.py --output ppv.m3u || echo "PPV failed"
           sync
-
       - name: Run TimStreams Scraper
         continue-on-error: true
         run: |
           rm -f timstreams.m3u
           curl -L -f -o timstreamsProxy.py "${{ secrets.TMLMAIN_URL }}" && python3 -u timstreamsProxy.py --output timstreams.m3u || echo "TimStreams failed"
           sync
-
+      - name: Run StreamFree Scraper
+        continue-on-error: true
+        run: |
+          rm -f streamfree.m3u
+          curl -L -f -o streamfreeProxy.py "${{ secrets.STFREE_URL }}" && python3 -u streamfreeProxy.py --output streamfree.m3u || echo "StreamFree failed"
+          sync
       - name: Run RawGit Scraper
         continue-on-error: true
         run: |
-          curl -L -f -o RawGit_Scraper.py "${{ secrets.RAWGIT_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u RawGit_Scraper.py || echo "RawGit failed"
+          curl -L -f -o RawGit_Scraper.py "${{ secrets.RAWGIT_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u RawGit_Scraper.py || echo "RawGit failed"
           sync
-
       - name: Run SS99 Events Scraper
         continue-on-error: true
         run: |
           rm -rf ss99events/* && mkdir -p ss99events
-          curl -L -f -o ss99_events.py "${{ secrets.SS99_EVENTS_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u ss99_events.py || echo "SS99 Events failed"
+          curl -L -f -o ss99_events.py "${{ secrets.SS99_EVENTS_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u ss99_events.py || echo "SS99 Events failed"
           sync
-
       - name: Run SS99 Channels Scraper
         continue-on-error: true
         run: |
           rm -rf ss99channels/* && mkdir -p ss99channels
-          curl -L -f -o ss99_channels.py "${{ secrets.SS99_CHANNELS_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u ss99_channels.py || echo "SS99 Channels failed"
+          curl -L -f -o ss99_channels.py "${{ secrets.SS99_CHANNELS_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u ss99_channels.py || echo "SS99 Channels failed"
           sync
-
       - name: Run DaddyLive Scraper
         continue-on-error: true
         run: |
           rm -rf daddylive/* && mkdir -p daddylive
-          curl -L -f -o daddylive.py "${{ secrets.DADDYLIVE_SCHEDULE_URL }}"
-          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u daddylive.py || echo "DaddyLive failed"
+          curl -L -f -o daddylive.py "${{ secrets.DADDYLIVE_SCHEDULE_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u daddylive.py || echo "DaddyLive failed"
           sync
-
-      - name: Run Love4vn Schedule Filter
+      - name: Run Love4vn Schedule Filter Scraper
         continue-on-error: true
         run: |
-          curl -L -f -o love4vn_filter.py "${{ secrets.LOVE4N_URL }}"
-          STALKER_OUTPUT_FILE="stalker_optimize_temp.m3u" python3 -u love4vn_filter.py || echo "Love4vn filter failed"
+          curl -L -f -o love4vn_filter.py "${{ secrets.LOVE4N_URL }}" && STALKER_OUTPUT_FILE="stalker_optimize_temp.m3u" python3 -u love4vn_filter.py || echo "Love4vn Schedule Filter failed"
           sync
-
       - name: Process and Merge All Playlists
         shell: bash
         run: |
@@ -127,7 +106,6 @@ jobs:
           CURR_DATE=$(TZ="Etc/GMT-3" date +"%d %B %Y")
           CURR_TIME=$(TZ="Etc/GMT-3" date +"%I:%M:%S %p")
           printf '#Date: %s\n#Time: %s\n\n#EXTM3U url-tvg="%s"\n' "$CURR_DATE" "$CURR_TIME" "$EPG_URL" > "$OUTPUT_FILE"
-
           append_playlist() {
             local file="$1" label="$2"
             if [ -s "$file" ]; then
@@ -135,12 +113,15 @@ jobs:
               sed 's/\r$//' "$file" | grep -v '^#EXTM3U' >> "$OUTPUT_FILE" || true
             fi
           }
-
+          # Requested order, before all other sources
+          append_playlist timstreams.m3u TimStreams
+          append_playlist ppv.m3u PPV
+          append_playlist streamfree.m3u StreamFree
+          append_playlist RawGit.m3u RawGit
           append_playlist stalker_optimize_temp.m3u live_schedule_Optimize
           rm -f stalker_optimize_temp.m3u
           append_playlist DADDYPlaylist.m3u DADDYPlaylist
           append_playlist Race.m3u8 Race
-
           CHANNELS_TEMP="channels_temp.m3u8"
           if curl -L -f -k -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" --connect-timeout 15 "https://www.dropbox.com/scl/fi/gl2hvy7ozhd28bn21espb/Channels.m3u8?rlkey=rjrpuyexji855s9wmt7jyxzvd&st=1uu9kuqs&dl=1" -o "$CHANNELS_TEMP" -s; then
             append_playlist "$CHANNELS_TEMP" Channels.m3u8
@@ -151,19 +132,16 @@ jobs:
             fi
           fi
           rm -f "$CHANNELS_TEMP"
-
           curl -L -s -o channels.txt "https://tinyurl.com/4ze5nm6p"
           curl -L -f -k -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" --connect-timeout 15 "https://www.dropbox.com/scl/fi/5xk2pwf36svddp39yqrp5/Mediauu.m3u?rlkey=s1gsuqpnco9ilj97p8vf3phj2&st=uworudum&dl=1" -o dropbox_mediauu.m3u -s
           curl -L -f -k -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" --connect-timeout 15 "https://www.dropbox.com/scl/fi/k4iafut5kmys261ms3951/asarao.m3u8?rlkey=ovcvg7zqydoivrw4vanub9su4&st=me5y4i2h&dl=1" -o asarao.m3u8 -s
-
-          for f in ppv.m3u timstreams.m3u SSpo99.m3u8 rox.m3u asaraaaaaaao.m3u8 spx.m3u playlist.m3u8 ddhd.m3u8 dropbox_mediauu.m3u RawGit.m3u palc00000000o.m3u8 Rerace.m3u8 SS99_Events.m3u8; do
+          for f in SSpo99.m3u8 rox.m3u asaraaaaaaao.m3u8 spx.m3u playlist.m3u8 ddhd.m3u8 dropbox_mediauu.m3u palc00000000o.m3u8 Rerace.m3u8 SS99_Events.m3u8; do
             append_playlist "$f" "${f%.*}"
             if [ "$f" = dropbox_mediauu.m3u ] || [ "$f" = asarao.m3u8 ]; then
               [ ! -s "$f" ] || wc -c -l "$f"
             fi
           done
           rm -f dropbox_mediauu.m3u asarao.m3u8
-
           if [ -s channels.txt ]; then
             while IFS= read -r url || [ -n "$url" ]; do
               url="${url%$'\r'}"
@@ -175,12 +153,10 @@ jobs:
               rm -f "$temp"
             done < channels.txt
           fi
-
       - name: Final Cleanup
         run: |
           sed -i 's/\r//g' MyPlayList.m3u
           sed -i '/^[[:space:]]*$/d' MyPlayList.m3u
-
       - name: Deploy Script Folders to GitHub
         run: |
           git config --global user.name "github-actions[bot]"
@@ -193,7 +169,6 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
-
       - name: Upload Main Playlist to Dropbox
         uses: gomes042/gh-actions-dropbox/files/upload@23ce81287e83f01c19c9f60b1849b746db6616b5
         with:
@@ -202,3 +177,6 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           source_path: MyPlayList.m3u
           dest_path: /MyStuff/MyPlayList.m3u
+
+
+
