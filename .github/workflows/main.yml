@@ -63,6 +63,12 @@ jobs:
           rm -f timstreams.m3u
           curl -L -f -o timstreamsProxy.py "${{ secrets.TMLMAIN_URL }}" && python3 -u timstreamsProxy.py --output timstreams.m3u || echo "TimStreams failed"
           sync
+      - name: Run Vavoo Scraper
+        continue-on-error: true
+        run: |
+          rm -f vavoo.m3u
+          curl -L -f -o vavooProxy.py "${{ secrets.VAVOO_URL }}" && python3 -u vavooProxy.py --output vavoo.m3u || echo "Vavoo failed"
+          sync
       - name: Run StreamFree Scraper
         continue-on-error: true
         run: |
@@ -113,8 +119,9 @@ jobs:
               sed 's/\r$//' "$file" | grep -v '^#EXTM3U' >> "$OUTPUT_FILE" || true
             fi
           }
-          # Requested order, before all other sources
+          # Priority order
           append_playlist timstreams.m3u TimStreams
+          append_playlist vavoo.m3u Vavoo
           append_playlist ppv.m3u PPV
           append_playlist streamfree.m3u StreamFree
           append_playlist RawGit.m3u RawGit
@@ -177,6 +184,3 @@ jobs:
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           source_path: MyPlayList.m3u
           dest_path: /MyStuff/MyPlayList.m3u
-
-
-
