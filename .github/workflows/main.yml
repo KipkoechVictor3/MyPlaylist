@@ -51,6 +51,12 @@ jobs:
         run: |
           curl -L -f -o spx_script.py "${{ secrets.SPX_URL }}" && xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" python3 -u spx_script.py || echo "SPX failed"
           sync
+      - name: Run PitSport Scraper
+        continue-on-error: true
+        run: |
+          rm -f pitsport.m3u
+          curl -L -f -o pitsportProxy.py "${{ secrets.PITSPORT_URL }}" && python3 -u pitsportProxy.py --output pitsport.m3u || echo "PitSport failed"
+          sync
       - name: Run PPV Scraper
         continue-on-error: true
         run: |
@@ -119,7 +125,8 @@ jobs:
               sed 's/\r$//' "$file" | grep -v '^#EXTM3U' >> "$OUTPUT_FILE" || true
             fi
           }
-          # Priority order
+          # Priority order: PitSport first
+          append_playlist pitsport.m3u PitSport
           append_playlist timstreams.m3u TimStreams
           append_playlist vavoo.m3u Vavoo
           append_playlist ppv.m3u PPV
