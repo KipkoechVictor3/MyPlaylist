@@ -81,6 +81,12 @@ jobs:
           rm -f streamfree.m3u
           curl -L -f -o streamfreeProxy.py "${{ secrets.STFREE_URL }}" && python3 -u streamfreeProxy.py --output streamfree.m3u || echo "StreamFree failed"
           sync
+      - name: Run OnDemand Scraper
+        continue-on-error: true
+        run: |
+          rm -f ondemand.m3u
+          curl -L -f -o ondemandProxy.py "${{ secrets.DAMICHANNELS_URL }}" && python3 -u ondemandProxy.py --output ondemand.m3u || echo "OnDemand failed"
+          sync
       - name: Run RawGit Scraper
         continue-on-error: true
         run: |
@@ -125,12 +131,13 @@ jobs:
               sed 's/\r$//' "$file" | grep -v '^#EXTM3U' >> "$OUTPUT_FILE" || true
             fi
           }
-          # Priority order: PitSport first
+          # Priority order
           append_playlist pitsport.m3u PitSport
           append_playlist timstreams.m3u TimStreams
           append_playlist vavoo.m3u Vavoo
           append_playlist ppv.m3u PPV
           append_playlist streamfree.m3u StreamFree
+          append_playlist ondemand.m3u OnDemand
           append_playlist RawGit.m3u RawGit
           append_playlist stalker_optimize_temp.m3u live_schedule_Optimize
           rm -f stalker_optimize_temp.m3u
